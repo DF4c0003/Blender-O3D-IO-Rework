@@ -150,6 +150,7 @@ O3D 文件只要头部包含加密 key 就会自动解密；`[mesh]` 中引用�
   Apache-2.0。1.0.1 包已在 `source/` 内保留原许可证文件。
 - O3D 顶点加扰行为依据公开的 OMSI loader / `omsi-o3d` 参考实现重写，加密模块是
   独立的 Python 实现。
+- openOMSI 项目及 `docs/FORMATS.md`：<https://github.com/openOMSI-org/openOMSI>
 
 本仓库包含多种许可证的组件。请查看 [LICENSE](LICENSE)（GPL-3.0）、
 [LICENSE-APACHE-2.0.txt](LICENSE-APACHE-2.0.txt)、

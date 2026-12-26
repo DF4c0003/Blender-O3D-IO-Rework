@@ -1,0 +1,29 @@
+schema_version = "1.0.0"
+
+id = "blender_o3d_io_rework"
+version = "1.0.1"
+name = "Blender O3D IO Rework"
+tagline = "Import, decrypt and export OMSI O3D, CFG, SCO, MAP and X models"
+maintainer = "Nathan Burnham (Road-hog123), Adam/Thomas Mathieson, Blender 5.3 ports"
+type = "add-on"
+
+tags = ["Import-Export", "Mesh"]
+
+# Extension packages are for Blender 4.2+. Use the legacy-format build
+# (Blender-O3D-IO-Rework-1.0.1-legacy-4.1.zip) for Blender 4.1.
+blender_version_min = "4.2.0"
+
+# This build adds the bundled GPL O3D vertex decryption module and DirectX
+# text .x importer to the GPL-3.0-only importer; the Apache-2.0 exporter is
+# unchanged. Their original license files are bundled.
+license = [
+  "SPDX:GPL-3.0-only",
+  "SPDX:Apache-2.0",
+]
+copyright = [
+  "2023 Nathan Burnham",
+  "2022-2023 Thomas Mathieson",
+]
+
+[permissions]
+files = "Import and export OMSI mesh and map files chosen by the user"

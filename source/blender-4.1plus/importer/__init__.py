@@ -1,0 +1,313 @@
+# ==============================================================================
+#  Copyright (c) 2022-2023 Thomas Mathieson.
+# ==============================================================================
+
+# ##### BEGIN GPL LICENSE BLOCK #####
+#
+#  This program is free software; you can redistribute it and/or
+#  modify it under the terms of the GNU General Public License
+#  as published by the Free Software Foundation; either version 2
+#  of the License, or (at your option) any later version.
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+#
+#  You should have received a copy of the GNU General Public License
+#  along with this program; if not, write to the Free Software Foundation,
+#  Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+#
+# ##### END GPL LICENSE BLOCK #####
+# <pep8 compliant>
+
+bl_info = {
+    "name": "OMSI O3D Importer",
+    "author": "Adam/Thomas Mathieson (original), Blender 5.3 import-only port",
+    "version": (5, 3, 0),
+    "blender": (4, 0, 0),
+    "location": "File > Import",
+    "description": "Import OMSI .map, .cfg, .sco, and .o3d files along with their meshes, UVs, and materials "
+                   "(import-only port of Blender-O3D-IO 1.2.3-beta)",
+    "wiki_url": "https://github.com/space928/Blender-O3D-IO-Public",
+    "doc_url": "https://github.com/space928/Blender-O3D-IO-Public",
+    "tracker_url": "https://github.com/space928/Blender-O3D-IO-Public/issues/new?assignees=&labels=bug%2C+needs"
+                   "+triage&template=bug_report.md&title=",
+    "category": "Import-Export"
+}
+
+from .o3d_io import io_o3d_import, io_omsi_tile, io_omsi_map_panel
+import bpy
+from bpy.app.translations import pgettext_iface as iface_
+
+from bpy_extras.io_utils import (
+    ImportHelper,
+)
+
+from bpy.props import (BoolProperty,
+                       FloatProperty,
+                       StringProperty,
+                       CollectionProperty,
+                       IntProperty
+                       )
+
+
+def log(*args):
+    print("[O3D_IO]", *args)
+
+
+def make_annotations(cls):
+    """
+    Converts class fields to annotations if running with Blender 2.8
+
+    Credit to: https://github.com/CGCookie/blender-addon-updater/pull/49
+    :param cls: class to convert
+    :return: converted class
+    """
+    if bpy.app.version < (2, 80):
+        return cls
+    if bpy.app.version >= (2, 93, 0):
+        bl_props = {k: v for k, v in cls.__dict__.items() if isinstance(v, bpy.props._PropertyDeferred)}
+    else:
+        bl_props = {k: v for k, v in cls.__dict__.items() if isinstance(v, tuple)}
+    # bl_props = {k: v for k, v in cls.__dict__.items() if isinstance(v, tuple)}
+    if bl_props:
+        if '__annotations__' not in cls.__dict__:
+            setattr(cls, '__annotations__', {})
+        annotations = cls.__dict__['__annotations__']
+        for k, v in bl_props.items():
+            annotations[k] = v
+            delattr(cls, k)
+    return cls
+
+
+class ImportModelCFG(bpy.types.Operator, ImportHelper):
+    """Imports an OMSI model file from a CFG, SCO, or O3D file"""
+    bl_idname = "import_scene.omsi_model_cfg"
+    bl_label = "Import OMSI Model.cfg"
+    bl_options = {'PRESET', 'UNDO'}
+
+    # ImportHelper mixin class uses this
+    filename_ext = ".o3d"
+
+    import_custom_normals = BoolProperty(
+        name="Import custom normals",
+        description="Import the mesh normals as Blender custom split normals. This allows the original normal data to "
+                    "be preserved correctly but can be harder to edit later.",
+        default=True
+    )
+
+    filter_glob = StringProperty(
+        default="*.cfg;*.sco;*.o3d;*.rdy",
+        options={'HIDDEN'},
+    )
+
+    import_x = BoolProperty(
+        name="Import .x files",
+        description="Import DirectX text .x meshes referenced by model.cfg using the bundled parser.",
+        default=True,
+    )
+
+    override_text_encoding = StringProperty(
+        name="Override text encoding (leave blank for default)",
+        description="If you are having issues with some letters/accents in object names not importing correctly, try "
+                    "adjusting this. Sometimes model cfg files are encoded with an unusual encoding scheme. This "
+                    "usually depends on the region/language of the computer used to make the cfg file. For western "
+                    "Europe try: 'cp-1252', for Eastern Europe (Cyrillic languages) try: 'cp-1251', for a full list of "
+                    "supported encodings check this website: "
+                    "https://docs.python.org/3/library/codecs.html#standard-encodings",
+        default="",
+    )
+
+    hide_lods = BoolProperty(
+        name="Hide additional LODs",
+        description="Hides any meshes in LODs other than the highest quality one.",
+        default=True,
+    )
+
+    parent_collection = StringProperty(
+        name="Parent collection (leave blank for default)",
+        description="When set, this will place all the imported objects in the specified collection. If a collection "
+                    "with the specified name does not exist, it will be created.",
+        default=""
+    )
+
+    # Selected files
+    files = CollectionProperty(type=bpy.types.PropertyGroup)
+
+    def execute(self, context):
+        """
+        Imports the selected CFG/SCO/O3D file
+        :param context: blender context
+        :return: success message
+        """
+        context.window.cursor_set('WAIT')
+
+        # Find or create the parent collection
+        parent_collection = None
+        if self.parent_collection != "":
+            if bpy.app.version < (2, 80):
+                if self.parent_collection not in bpy.data.groups:
+                    parent_collection = bpy.data.groups.new(self.parent_collection)
+                else:
+                    parent_collection = bpy.data.groups[self.parent_collection]
+            else:
+                if self.parent_collection not in bpy.data.collections:
+                    parent_collection = bpy.data.collections.new(self.parent_collection)
+                    bpy.context.scene.collection.children.link(parent_collection)
+                else:
+                    parent_collection = bpy.data.collections[self.parent_collection]
+
+        io_o3d_import.do_import(self.filepath, context, self.import_x, self.override_text_encoding, self.hide_lods,
+                                import_lods=True, parent_collection=parent_collection,
+                                split_normals=self.import_custom_normals)
+        context.window.cursor_set('DEFAULT')
+
+        return {'FINISHED'}
+
+
+class ImportOMSITile(bpy.types.Operator, ImportHelper):
+    """Imports an OMSI map file from a .map/.cfg file"""
+    bl_idname = "import_scene.omsi_tile"
+    bl_label = "Import OMSI tile.map/global.cfg"
+    bl_options = {'PRESET', 'UNDO'}
+
+    # ImportHelper mixin class uses this
+    filename_ext = ".map"
+
+    filter_glob = StringProperty(
+        default="*.map;*.cfg",
+        options={'HIDDEN'},
+    )
+
+    import_scos = BoolProperty(
+        name="Import SCOs",
+        description="Import the SCO files",
+        default=False
+    )
+
+    import_splines = BoolProperty(
+        name="Import Splines",
+        description="Import the map's splines",
+        default=False
+    )
+
+    spline_tess_dist = FloatProperty(
+        name="Spline Tesselation Precision",
+        description="The minimum distance between spline segments",
+        min=0.1,
+        max=1000.0,
+        default=6.0,
+    )
+
+    spline_curve_sag = FloatProperty(
+        name="Spline Tesselation Curve Precision",
+        description="The minimum sag distance between the curve and the tessellated segment. Note that this is used in "
+                    "combination with the above setting, whichever is lower is used by the tessellator.",
+        min=0.0005,
+        max=1.0,
+        default=0.005,
+    )
+
+    import_x = BoolProperty(
+        name="Import .x Files",
+        description="Import DirectX text .x meshes referenced by model.cfg using the bundled parser.",
+        default=True,
+    )
+
+    centre_x = IntProperty(
+        name="Centre Tile X",
+        description="When loading a global.cfg file, the x coordinate of the first tile to load.",
+        default=0
+    )
+    centre_y = IntProperty(
+        name="Centre Tile Y",
+        description="When loading a global.cfg file, the y coordinate of the first tile to load.",
+        default=0
+    )
+    load_radius = IntProperty(
+        name="Load Radius",
+        description="When loading a global.cfg file, how many tiles around the centre tile to load. Set to 0 to only "
+                    "load the centre tile, 1 loads the centre tile and it's 4 neighbours, 2 loads the centre tile and "
+                    "it's 8 neighbours...",
+        default=999999,
+        min=0
+    )
+
+    # Selected files
+    files = CollectionProperty(type=bpy.types.PropertyGroup)
+
+    def execute(self, context):
+        """
+        Imports the selected map file
+        :param context: blender context
+        :return: success message
+        """
+        context.window.cursor_set('WAIT')
+        io_omsi_tile.do_import(context, self.filepath, self.import_scos, self.import_splines, self.spline_tess_dist,
+                               self.spline_curve_sag, self.import_x, self.centre_x, self.centre_y, self.load_radius)
+        context.window.cursor_set('DEFAULT')
+
+        return {'FINISHED'}
+
+
+def menu_func_import(self, context):
+    self.layout.operator(ImportModelCFG.bl_idname, text=iface_("OMSI Model Config (*.cfg, *.sco, *.o3d)"))
+
+
+def menu_func_import_tile(self, context):
+    self.layout.operator(ImportOMSITile.bl_idname, text=iface_("OMSI Map Tile (*.map)"))
+
+
+classes = [
+    ImportModelCFG,
+    ImportOMSITile
+]
+
+
+def register():
+    all_classes = classes[:]
+    all_classes.extend(io_omsi_map_panel.get_classes())
+    # Do not read bl_info here: extension packages do not expose it to the
+    # module (metadata lives in blender_manifest.toml instead).
+    log("Registering Blender O3D IO Rework 1.0.1 importer...")
+    for cls in all_classes:
+        try:
+            cls = make_annotations(cls)
+            bpy.utils.register_class(cls)
+        except:
+            log("Failed to register {0}".format(cls))
+
+    io_omsi_map_panel.register()
+
+    # Compat with 2.7x and 3.x
+    if bpy.app.version[0] < 3 and bpy.app.version[1] < 80:
+        bpy.types.INFO_MT_file_import.append(menu_func_import)
+        bpy.types.INFO_MT_file_import.append(menu_func_import_tile)
+    else:
+        bpy.types.TOPBAR_MT_file_import.append(menu_func_import)
+        bpy.types.TOPBAR_MT_file_import.append(menu_func_import_tile)
+
+
+def unregister():
+    all_classes = classes[:]
+    all_classes.extend(io_omsi_map_panel.get_classes())
+    for cls in all_classes[::-1]:
+        try:
+            bpy.utils.unregister_class(cls)
+        except:
+            log("Failed to unregister {0}".format(cls))
+
+    io_omsi_map_panel.unregister()
+
+    # Compat with 2.7x and 3.x
+    if bpy.app.version[0] < 3 and bpy.app.version[1] < 80:
+        bpy.types.INFO_MT_file_import.remove(menu_func_import)
+        bpy.types.INFO_MT_file_import.remove(menu_func_import_tile)
+    else:
+        bpy.types.TOPBAR_MT_file_import.remove(menu_func_import)
+        bpy.types.TOPBAR_MT_file_import.remove(menu_func_import_tile)
+
+
+if __name__ == "__main__":
+    register()

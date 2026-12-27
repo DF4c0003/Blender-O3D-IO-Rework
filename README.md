@@ -18,16 +18,16 @@ default.
 
 | Blender version | Package | How to install |
 |---|---|---|
-| **4.2 and newer** (4.3–4.5, 5.x) | [Blender-O3D-IO-Rework-1.0.1-extension.zip](dist/Blender-O3D-IO-Rework-1.0.1-extension.zip) | Preferences → Get Extensions → menu → Install from Disk |
-| **4.1.x** | [Blender-O3D-IO-Rework-1.0.1-legacy-4.1.zip](dist/Blender-O3D-IO-Rework-1.0.1-legacy-4.1.zip) | Preferences → Add-ons → Install from Disk |
-| **3.3.x / other 3.x** | [Blender-O3D-IO-Rework-1.0.1-legacy-3.x.zip](dist/Blender-O3D-IO-Rework-1.0.1-legacy-3.x.zip) | Preferences → Add-ons → Install from Disk |
+| **4.2 and newer** (4.3–4.5, 5.x) | [Blender-O3D-IO-Rework-1.1.0-extension.zip](dist/Blender-O3D-IO-Rework-1.1.0-extension.zip) | Preferences → Get Extensions → menu → Install from Disk |
+| **4.1.x** | [Blender-O3D-IO-Rework-1.1.0-legacy-4.1.zip](dist/Blender-O3D-IO-Rework-1.1.0-legacy-4.1.zip) | Preferences → Add-ons → Install from Disk |
+| **2.79b – 3.3.x** (legacy add-on) | [Blender-O3D-IO-Rework-1.1.0-legacy-2.79-3.x.zip](dist/Blender-O3D-IO-Rework-1.1.0-legacy-2.79-3.x.zip) | 2.79b: File → User Preferences → Add-ons → Install from File…; 3.x: Preferences → Add-ons → Install from Disk |
 
 Install one package for the Blender version you are using. Do not enable two
 OMSI importers at once. If you previously installed a development build named
 `OMSI O3D IO (Import + Export)` or `Blender-O3D-IO-Public`, disable that old
 add-on before enabling **Blender O3D IO Rework**.
 
-**Current release: Blender O3D IO Rework 1.0.1.** Version numbering was
+**Current release: Blender O3D IO Rework 1.1.0.** Version numbering was
 restarted for this unified project: all Blender builds share the same release
 number (the earlier 5.3.1 modern and 1.1.8 legacy development labels are
 retired). SHA-256 checksums are in [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt).
@@ -66,7 +66,7 @@ retired). SHA-256 checksums are in [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt).
 ### Inherited features
 
 - OMSI `.o3d`, `.cfg`, `.sco` model import, `.map` tile import and O3D export
-  (exporter included in the 1.0.1 modern package; original exporter from
+  (exporter included in the 1.1.0 modern package; original exporter from
   Blender-O3D-IO-Public in the 3.x package).
 - LOD handling, material configuration and the existing OMSI material/shader
   integration from the upstream add-ons.
@@ -75,7 +75,7 @@ retired). SHA-256 checksums are in [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt).
 
 ### Blender 4.2 and newer
 
-1. Download `dist/Blender-O3D-IO-Rework-1.0.1-extension.zip`.
+1. Download `dist/Blender-O3D-IO-Rework-1.1.0-extension.zip`.
 2. Open **Edit → Preferences → Get Extensions**.
 3. Open the dropdown in the top-right corner and choose **Install from Disk…**.
 4. Select the ZIP as downloaded (do not unpack it), then enable
@@ -83,15 +83,16 @@ retired). SHA-256 checksums are in [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt).
 
 ### Blender 4.1
 
-1. Download `dist/Blender-O3D-IO-Rework-1.0.1-legacy-4.1.zip`.
+1. Download `dist/Blender-O3D-IO-Rework-1.1.0-legacy-4.1.zip`.
 2. Open **Edit → Preferences → Add-ons**.
 3. Open the dropdown → **Install from Disk…**, select the ZIP, and enable
    **Blender O3D IO Rework**.
 
-### Blender 3.3 and other 3.x builds
+### Blender 2.79b – 3.3.x builds
 
-1. Download `dist/Blender-O3D-IO-Rework-1.0.1-legacy-3.x.zip`.
-2. Install it from **Edit → Preferences → Add-ons → Install from Disk…**.
+1. Download `dist/Blender-O3D-IO-Rework-1.1.0-legacy-2.79-3.x.zip`.
+2. For Blender 2.79b use **File → User Preferences → Add-ons → Install from File…**.
+   For Blender 3.x use **Edit → Preferences → Add-ons → Install from Disk…**.
 3. Enable **Blender O3D IO Rework**.
 
 > After updating an already loaded add-on, **fully restart Blender** before
@@ -105,8 +106,9 @@ retired). SHA-256 checksums are in [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt).
    `O405/Model/model_o405.cfg`).
 3. Leave **Import .x files** enabled. The optional settings from the add-on
    (custom normals, hide additional LODs) work as before.
-4. Switch the viewport to **Material Preview** to see the textures. In Solid
-   view, set viewport Color to **Texture** if you want to see textures there.
+4. In Blender 4.x/5.x switch the viewport to **Material Preview** to see the
+   textures. In Blender 2.79b use **Viewport Shading → Textured** or render with
+   the classic **Blender Render** engine.
 
 O3D decryption happens automatically when the file header contains an
 encryption key. `.x` files referenced in `[mesh]` sections are imported without
@@ -124,6 +126,13 @@ Citywide GN14, O405 and Toyota Echosport model sets.
   `OTOKAR_KENT_LF_V2_8K/Model/otokar/kokpit2.x`, whose `Mesh` block is empty.
 - Re-encrypting `EN92_wagenkasten.o3d` with the integrated Blender 3.x exporter
   produced a **byte-identical** 242,508-byte file to the original game asset.
+- Blender **2.79b** (fresh install from the legacy ZIP): full EN92
+  `model_EN92.cfg` imported 210 meshes / 71454 vertices; the front door is
+  visible and the diffuse textures render with the classic Blender Internal
+  engine. Toyota imported 8/8 `.x` meshes (4924 extra vertices, 5426 extra
+  faces) with textures; O405's 2/2 `.x` wheels resolved `wheels.tga` and
+  `wheelf.tga`; Scania GN14 imported 41/41 `.x` textured meshes. O3D and cfg
+  export also completed and the exported O3D parsed back successfully.
 - Blender **3.3.21**: `Toyota_Echoverso/model/model.cfg` imported 8/8 `.x`
   meshes (4924 vertices, 5426 faces, 9 material slots); `Scania Citywide GN14`
   imported 41 `.x` and 233 O3D objects; `O405/model_o405.cfg` imported both
@@ -135,7 +144,7 @@ Citywide GN14, O405 and Toyota Echosport model sets.
 - Blender **5.3.1** (installed extension): EN92 decrypted with the correct
   bounds; Toyota 8/8 `.x` textured; O405 2/2 `.x` textured; Scania 41/41 `.x`
   textured. A Blender 5.3 custom-normal crash on invalid O3D topology was fixed
-  by validating the mesh before assigning normals. **1.0.1** also fixes the
+  by validating the mesh before assigning normals. Since **1.0.1**, the
   full EN92 front-door transparency by keeping O3D face material indexes
   attached while invalid faces are removed; a diagnostic render confirms the
   door surfaces are visible again.
@@ -164,12 +173,11 @@ Citywide GN14, O405 and Toyota Echosport model sets.
   component MIT).
 - **OMSI O3D IO 5.3.0** combined importer/exporter port by Nathan Burnham
   (Road-hog123), Adam/Thomas Mathieson and the Blender 5.3 porter(s):
-  importer GPL-3.0-only, exporter Apache-2.0. The 1.0.1 package includes those
+  importer GPL-3.0-only, exporter Apache-2.0. The 1.1.0 package includes those
   license files under `source/`.
 - O3D vertex-scramble behaviour was implemented from public OMSI loader /
   `omsi-o3d` reference behaviour; the crypto module is an independent Python
   implementation.
-- openOMSI Project and its `docs/FORMATS.md`：<https://github.com/openOMSI-org/openOMSI>
 
 This repository contains components under more than one license. See
 [LICENSE](LICENSE) (GPL-3.0), [LICENSE-APACHE-2.0.txt](LICENSE-APACHE-2.0.txt),
@@ -185,5 +193,5 @@ CHANGELOG.md                  version history
 RELEASE_NOTES.md              suggested GitHub Release text
 dist/                         ready-to-upload release assets and checksums
 source/blender-4.1plus/     modern importer/exporter source (Blender 4.1+)
-source/blender-3.x/           legacy add-on source (Blender 3.x)
+source/blender-3.x/           legacy add-on source (Blender 2.79–3.x)
 ```

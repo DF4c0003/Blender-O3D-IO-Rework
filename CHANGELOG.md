@@ -2,7 +2,40 @@
 
 All Blender builds of **Blender O3D IO Rework** share one release number.
 
-## 1.0.1 — Current release
+## 1.1.0 — Blender 2.79b compatibility
+
+### Added
+
+- **Blender 2.79b support** in the legacy package (now
+  `legacy-2.79-3.x.zip`): add-on registration, O3D and `.x`/`model.cfg`
+  import, classic texture-slot materials, O3D export and cfg export.
+- Fresh-install and runtime tests on Blender 2.79b (Python 3.5.3) in addition
+  to Blender 3.3.21, 4.1.1 and 5.3.1.
+
+### Fixed for Blender 2.79 / Python 3.5
+
+- Python 3.5 syntax compatibility: removed `from __future__ import annotations`
+  and numeric literal underscores not accepted by Blender 2.79's bundled
+  Python.
+- Blender 2.79 legacy scene linking/groups for `.x` meshes and LODs, legacy
+  UV texture layers, matrix multiplication and mesh-normal setup.
+- Classic material compatibility: `allcolor`, texture-slot UV binding, DDS
+  alpha-8 pixel loading and PNG packing via the 2.79 API.
+- TGA files with zero alpha bits no longer turn opaque textured surfaces
+  transparent in Blender 2.79; real alpha textures (such as glass) still work.
+- Imported non-parsed cfg lines are stored as JSON on Blender 2.79 (ID
+  properties there do not support nested string arrays) and restored when
+  exporting cfg files; classic material export and cp1252 cfg writing added.
+- Legacy bumpmap metadata now stores valid strings instead of cfg tuples.
+
+### Packaging
+
+- Rebuilt the extension, legacy-4.1 and legacy-2.79-3.x packages as `1.1.0`.
+- `legacy-3.x.zip` was renamed to `legacy-2.79-3.x.zip` to reflect the added
+  Blender 2.79 support; package contents and install procedure are unchanged
+  for Blender 3.x.
+
+## 1.0.1 — Previous release
 
 ### Fixed
 

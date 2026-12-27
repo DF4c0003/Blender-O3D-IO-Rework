@@ -26,8 +26,6 @@ implemented from the public O3D format documentation and validated against a
 reference openOMSI export of an encrypted MAN EN92 body mesh.
 """
 
-from __future__ import annotations
-
 import math
 import struct
 

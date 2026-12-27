@@ -32,6 +32,25 @@ class TextureSlotWrapper:
 _IMAGE_EXTENSIONS = (".dds", ".tga", ".bmp", ".png", ".jpg", ".jpeg")
 
 
+def _tga_has_alpha(path):
+    """Return whether a TGA declares real alpha data.
+
+    Blender 2.79 leaves the alpha channel at zero for 32-bit TGA files whose
+    TGA header declares zero alpha bits (many OMSI textures are like this,
+    with the unused alpha byte set to zero).  Blender 2.8+ ignores that
+    unused byte.  Detect it from the header so the 2.79 path can disable
+    image alpha and avoid making textured materials transparent.
+    """
+    try:
+        with open(path, "rb") as header_file:
+            header = header_file.read(18)
+        if len(header) < 18:
+            return True
+        return header[16] == 32 and (header[17] & 0x0F) != 0
+    except (IOError, OSError):
+        return True
+
+
 def _find_texture_variant(path_prefix):
     """Find a texture with the same stem but another OMSI image extension.
 
@@ -105,6 +124,9 @@ def load_image(base_file_path, texture_path, abs_path=False):
         # TODO: Alpha_8_UNORM DDS files are not supported by Blender
         image = bpy.data.images.load(tex_file,
                                      check_existing=True)
+        if (bpy.app.version < (2, 80) and tex_file.lower().endswith(".tga")
+                and not _tga_has_alpha(tex_file)):
+            image.use_alpha = False
 
         if not image.has_data and is_dds:
             # image.has_data doesn't necessarily mean Blender can't load it (sometimes it's deferred), but there's a
@@ -128,11 +150,20 @@ def load_image(base_file_path, texture_path, abs_path=False):
 
                 image = bpy.data.images.new(tex_file, surf.width, surf.height, alpha=dds.header.ddspf.dwABitMask != 0)
 
-                # Fast way to set pixels (since 2.83)
-                image.pixels.foreach_set(np.repeat(np.array(surf.data, np.dtype('B')).astype(np.float32), 4))
+                # Fast way to set pixels (since 2.83).  Blender 2.79 exposes
+                # image.pixels as a bpy_prop_array without foreach_set().
+                pixels = np.repeat(np.array(surf.data, np.dtype('B')).astype(np.float32), 4)
+                if hasattr(image.pixels, "foreach_set"):
+                    image.pixels.foreach_set(pixels)
+                else:
+                    image.pixels[:] = pixels.tolist()
 
-                # Pack the image into .blend so it gets saved with it
-                image.pack()
+                # Pack the image into .blend so it gets saved with it.
+                # Blender 2.79 can only pack an edited image as internal PNG.
+                if bpy.app.version < (2, 80):
+                    image.pack(as_png=True)
+                else:
+                    image.pack()
 
         return image
     else:
@@ -150,6 +181,10 @@ def load_texture_into_new_slot(base_file_path, texture_path, mat, abs_path=False
             tex.image = image
             texs = mat.texture_slots.add()
             texs.texture = tex
+            # Blender 2.79's classic texture slots need the UV mapping layer
+            # set explicitly for imported meshes to show their diffuse map.
+            texs.texture_coords = 'UV'
+            texs.uv_layer = 'UV Map'
             return texs
         else:
             # Wrapper around old texture type

@@ -12,8 +12,6 @@ normals and vertex-group skin weights.  Material slots are created by
 keep working for .x-based models too.
 """
 
-from __future__ import annotations
-
 import math
 import os
 
@@ -108,7 +106,11 @@ def _build_object(filepath, mesh_data, index, total):
     # --- UVs -------------------------------------------------------------
     uvs = mesh_data.get("uvs")
     if uvs and len(uvs) >= len(vertices):
-        uv_layer = mesh.uv_layers.new(name="UV Map")
+        if bpy.app.version < (2, 80):
+            mesh.uv_textures.new("UV Map")
+            uv_layer = mesh.uv_layers[0]
+        else:
+            uv_layer = mesh.uv_layers.new(name="UV Map")
         uv_data = uv_layer.data
         # The DirectX texture origin is top-left; Blender is bottom-left.
         for poly in mesh.polygons:
@@ -143,7 +145,11 @@ def _build_object(filepath, mesh_data, index, total):
             mesh.update()
 
     obj = bpy.data.objects.new(name, mesh)
-    obj.matrix_world = _AXIS_SWAP @ Matrix(mesh_data.get("world", x_format._IDENTITY))
+    world_matrix = Matrix(mesh_data.get("world", x_format._IDENTITY))
+    if bpy.app.version < (2, 80):
+        obj.matrix_world = _AXIS_SWAP * world_matrix
+    else:
+        obj.matrix_world = _AXIS_SWAP @ world_matrix
     obj["x_source"] = filepath
     obj["x_frame"] = mesh_data.get("frame_name", "")
     obj["x_mesh"] = mesh_data.get("name", "")

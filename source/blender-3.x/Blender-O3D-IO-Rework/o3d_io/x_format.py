@@ -19,8 +19,6 @@ a list of plain dictionaries, one per Mesh block, with transforms already
 composed in column-vector (Blender/mathutils-compatible) form.
 """
 
-from __future__ import annotations
-
 import math
 import os
 import re
@@ -271,13 +269,13 @@ def _read_values(reader, count, width):
 def _read_index_faces(reader):
     """Read MeshFace entries: n; i0, i1, ...; ..."""
     count = reader.read_int()
-    if count < 0 or count > 100_000_000:
+    if count < 0 or count > 100000000:
         raise reader.error("unreasonable face count: {0}".format(count))
     ri = reader.read_int
     faces = []
     for _ in range(count):
         k = ri()
-        if k < 0 or k > 1_000_000:
+        if k < 0 or k > 1000000:
             raise reader.error("unreasonable face vertex count: {0}".format(k))
         faces.append(tuple(ri() for _ in range(k)))
     return faces
@@ -285,7 +283,7 @@ def _read_index_faces(reader):
 
 def _read_mesh_normals(reader):
     n = reader.read_int()
-    if n < 0 or n > 100_000_000:
+    if n < 0 or n > 100000000:
         raise reader.error("unreasonable normal count: {0}".format(n))
     normals = _read_values(reader, n, 3)
     face_normals = _read_index_faces(reader)
@@ -295,7 +293,7 @@ def _read_mesh_normals(reader):
 
 def _read_mesh_texture_coords(reader):
     n = reader.read_int()
-    if n < 0 or n > 100_000_000:
+    if n < 0 or n > 100000000:
         raise reader.error("unreasonable UV count: {0}".format(n))
     coords = _read_values(reader, n, 2)
     reader.expect_close()
@@ -332,9 +330,9 @@ def _read_material(reader, name):
 def _read_material_list(reader):
     n_materials = reader.read_int()
     n_indices = reader.read_int()
-    if n_materials < 0 or n_materials > 1_000_000:
+    if n_materials < 0 or n_materials > 1000000:
         raise reader.error("unreasonable material count")
-    if n_indices < 0 or n_indices > 100_000_000:
+    if n_indices < 0 or n_indices > 100000000:
         raise reader.error("unreasonable material-index count")
     ri = reader.read_int
     indices = [ri() for _ in range(n_indices)]
@@ -385,7 +383,7 @@ def _read_matrix(reader):
 def _read_skin_weights(reader):
     name = reader.read_string()
     n = reader.read_int()
-    if n < 0 or n > 100_000_000:
+    if n < 0 or n > 100000000:
         raise reader.error("unreasonable skin weight count")
     ri = reader.read_int
     indices = [ri() for _ in range(n)]
@@ -403,11 +401,11 @@ def _read_skin_weights(reader):
 
 def _read_mesh(reader, frame_name, mesh_name):
     n_vertices = reader.read_int()
-    if n_vertices < 0 or n_vertices > 50_000_000:
+    if n_vertices < 0 or n_vertices > 50000000:
         raise reader.error("unreasonable vertex count: {0}".format(n_vertices))
     vertices = _read_values(reader, n_vertices, 3)
     n_faces = reader.read_int()
-    if n_faces < 0 or n_faces > 50_000_000:
+    if n_faces < 0 or n_faces > 50000000:
         raise reader.error("unreasonable face count: {0}".format(n_faces))
     # Faces are stored like MeshFace entries but without the leading count
     # list (the count has already been consumed above).
@@ -415,7 +413,7 @@ def _read_mesh(reader, frame_name, mesh_name):
     faces = []
     for _ in range(n_faces):
         k = ri()
-        if k < 0 or k > 1_000_000:
+        if k < 0 or k > 1000000:
             raise reader.error("unreasonable face vertex count: {0}".format(k))
         faces.append(tuple(ri() for _ in range(k)))
 

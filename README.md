@@ -178,6 +178,7 @@ Citywide GN14, O405 and Toyota Echosport model sets.
 - O3D vertex-scramble behaviour was implemented from public OMSI loader /
   `omsi-o3d` reference behaviour; the crypto module is an independent Python
   implementation.
+- openOMSI Project and its' `docs/FORMATS.md`：<https://github.com/openOMSI-org/openOMSI>
 
 This repository contains components under more than one license. See
 [LICENSE](LICENSE) (GPL-3.0), [LICENSE-APACHE-2.0.txt](LICENSE-APACHE-2.0.txt),

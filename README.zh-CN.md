@@ -154,8 +154,10 @@ O3D 文件只要头部包含加密 key 就会自动解密；`[mesh]` 中引用�
 - **OMSI O3D IO 5.3.0** 组合版导入/导出移植：Nathan Burnham（Road-hog123）、
   Adam/Thomas Mathieson、Blender 5.3 移植者等；导入器 GPL-3.0-only，导出器
   Apache-2.0。1.1.0 包已在 `source/` 内保留原许可证文件。
+- 感谢以上作者的倾情开发与伟大的开源精神，没有你们的付出就没有如今OMSI模组圈的繁荣。
 - O3D 顶点加扰行为依据公开的 OMSI loader / `omsi-o3d` 参考实现重写，加密模块是
   独立的 Python 实现。
+- openOMSI 项目及 `docs/FORMATS.md`：<https://github.com/openOMSI-org/openOMSI>
 
 本仓库包含多种许可证的组件。请查看 [LICENSE](LICENSE)（GPL-3.0）、
 [LICENSE-APACHE-2.0.txt](LICENSE-APACHE-2.0.txt)、

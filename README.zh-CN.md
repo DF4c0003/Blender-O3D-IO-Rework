@@ -15,15 +15,15 @@
 
 | Blender 版本 | 安装包 | 安装方式 |
 |---|---|---|
-| **4.2 及以上**（4.3–4.5、5.x） | [Blender-O3D-IO-Rework-1.0.1-extension.zip](dist/Blender-O3D-IO-Rework-1.0.1-extension.zip) | 偏好设置 → Get Extensions → 菜单 → Install from Disk |
-| **4.1.x** | [Blender-O3D-IO-Rework-1.0.1-legacy-4.1.zip](dist/Blender-O3D-IO-Rework-1.0.1-legacy-4.1.zip) | 偏好设置 → 插件 → Install from Disk |
-| **3.3.x / 其他 3.x** | [Blender-O3D-IO-Rework-1.0.1-legacy-3.x.zip](dist/Blender-O3D-IO-Rework-1.0.1-legacy-3.x.zip) | 偏好设置 → 插件 → Install from Disk |
+| **4.2 及以上**（4.3–4.5、5.x） | [Blender-O3D-IO-Rework-1.1.0-extension.zip](dist/Blender-O3D-IO-Rework-1.1.0-extension.zip) | 偏好设置 → Get Extensions → 菜单 → Install from Disk |
+| **4.1.x** | [Blender-O3D-IO-Rework-1.1.0-legacy-4.1.zip](dist/Blender-O3D-IO-Rework-1.1.0-legacy-4.1.zip) | 偏好设置 → 插件 → Install from Disk |
+| **2.79b – 3.3.x**（传统插件包） | [Blender-O3D-IO-Rework-1.1.0-legacy-2.79-3.x.zip](dist/Blender-O3D-IO-Rework-1.1.0-legacy-2.79-3.x.zip) | 2.79b：文件 → 用户偏好设置 → 插件 → 从文件安装；3.x：偏好设置 → 插件 → Install from Disk |
 
 同一个 Blender 只安装一个 OMSI 插件即可。不要同时启用两个 OMSI 导入器。如果你
 之前装过名为 `OMSI O3D IO (Import + Export)` 或 `Blender-O3D-IO-Public` 的开发版，
 请先停用旧插件，再启用 **Blender O3D IO Rework**。
 
-**当前版本：Blender O3D IO Rework 1.0.1。** 统一项目品牌后版本号重新编排，三个
+**当前版本：Blender O3D IO Rework 1.1.0。** 统一项目品牌后版本号重新编排，四个
 Blender 版本的构建使用同一个发行号（之前现代版的 5.3.1 与 3.x 版的 1.1.8 开发版
 版本号停用）。各安装包的 SHA-256 见 [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt)。
 
@@ -59,7 +59,7 @@ Blender 版本的构建使用同一个发行号（之前现代版的 5.3.1 与 3
 
 ### 原有功能
 
-- OMSI `.o3d`、`.cfg`、`.sco` 模型导入，`.map` 瓦片导入及 O3D 导出（1.0.1 现代包
+- OMSI `.o3d`、`.cfg`、`.sco` 模型导入，`.map` 瓦片导入及 O3D 导出（1.1.0 现代包
   自带 O3D 导出器，3.x 包包含 Blender-O3D-IO-Public 原有导出器）。
 - 继承上游插件的 LOD、材质配置和 OMSI 材质/节点系统。
 
@@ -67,22 +67,23 @@ Blender 版本的构建使用同一个发行号（之前现代版的 5.3.1 与 3
 
 ### Blender 4.2 及以上
 
-1. 下载 `dist/Blender-O3D-IO-Rework-1.0.1-extension.zip`。
+1. 下载 `dist/Blender-O3D-IO-Rework-1.1.0-extension.zip`。
 2. 打开 **编辑 → 偏好设置 → Get Extensions**。
 3. 点右上角下拉菜单，选择 **Install from Disk…**。
 4. 选中 ZIP 文件（不要解压），启用 **Blender O3D IO Rework**。
 
 ### Blender 4.1
 
-1. 下载 `dist/Blender-O3D-IO-Rework-1.0.1-legacy-4.1.zip`。
+1. 下载 `dist/Blender-O3D-IO-Rework-1.1.0-legacy-4.1.zip`。
 2. 打开 **编辑 → 偏好设置 → 插件**。
 3. 打开下拉菜单 → **Install from Disk…**，选择 ZIP，然后启用
    **Blender O3D IO Rework**。
 
-### Blender 3.3 / 其他 3.x
+### Blender 2.79b – 3.3.x
 
-1. 下载 `dist/Blender-O3D-IO-Rework-1.0.1-legacy-3.x.zip`。
-2. 通过 **编辑 → 偏好设置 → 插件 → Install from Disk…** 安装。
+1. 下载 `dist/Blender-O3D-IO-Rework-1.1.0-legacy-2.79-3.x.zip`。
+2. Blender 2.79b 使用 **文件 → 用户偏好设置 → 插件 → 从文件安装…**；
+   Blender 3.x 使用 **编辑 → 偏好设置 → 插件 → Install from Disk…**。
 3. 启用 **Blender O3D IO Rework**。
 
 > 更新已加载的插件后，请**完全退出并重新打开 Blender**，再重新导入文件。只在当前
@@ -94,8 +95,8 @@ Blender 版本的构建使用同一个发行号（之前现代版的 5.3.1 与 3
 2. 选择 `model.cfg`（例如 `MAN_NL_NG/Model/model_EN92.cfg` 或
    `O405/Model/model_o405.cfg`）。
 3. 保持 **Import .x files** 勾选；原有自定义法线、隐藏额外 LOD 等选项仍可正常使用。
-4. 切换到 **材质预览 / Material Preview** 查看贴图。如果要在实体模式下看贴图，
-   请把视图着色设为 **Texture / 纹理**。
+4. Blender 4.x/5.x 切换到 **材质预览 / Material Preview** 查看贴图；Blender 2.79b
+   把视图着色切换为 **Textured / 纹理**，或用经典的 **Blender Render** 引擎渲染。
 
 O3D 文件只要头部包含加密 key 就会自动解密；`[mesh]` 中引用的 `.x` 文件会直接导入，
 不需要额外选项。
@@ -112,6 +113,11 @@ O3D 文件只要头部包含加密 key 就会自动解密；`[mesh]` 中引用�
   块本身为空。
 - 使用集成的 Blender 3.x 导出器把 `EN92_wagenkasten.o3d` 重新加密后，得到与原游戏
   文件**逐字节相同**的 242,508 字节 O3D。
+- **Blender 2.79b**（从传统 ZIP 全新安装）：完整 EN92 `model_EN92.cfg` 导入 210 个
+  网格、71454 个顶点；前车门可见，经典 Blender Internal 引擎能渲染出车身贴图。
+  Toyota 导入 8/8 个 `.x` 网格（4924 顶点、5426 面）且都有贴图；O405 2/2 个 `.x`
+  车轮成功找到 `wheels.tga`、`wheelf.tga`；Scania GN14 导入 41/41 个 `.x` 有贴图
+  网格。O3D 与 cfg 导出也成功完成，导出的 O3D 可被重新解析。
 - **Blender 3.3.21**：`Toyota_Echoverso/model/model.cfg` 的 8/8 个 `.x` 全部导入
   （4924 顶点、5426 面、9 个材质槽）；Scania Citywide GN14 导入 41 个 `.x` 和
   233 个 O3D；`O405/model_o405.cfg` 的 2 个 `.x` 前轮均成功加载 `wheels.tga` 和
@@ -123,7 +129,7 @@ O3D 文件只要头部包含加密 key 就会自动解密；`[mesh]` 中引用�
 - **Blender 5.3.1**（以扩展形式安装）：EN92 解密后包围盒正确；Toyota 8/8 个 `.x`
   有贴图；O405 2/2 个 `.x` 有贴图；Scania 41/41 个 `.x` 有贴图。同时修复了
   Blender 5.3 对无效 O3D 拓扑设置自定义法线时的崩溃（改为先校验网格，再赋法线）。
-  **1.0.1** 还修复了完整 EN92 前车门透明问题：在网格校验移除无效面前就保留每个面的
+  从 **1.0.1** 起修复了完整 EN92 前车门透明问题：在网格校验移除无效面前就保留每个面的
   材质索引；诊断渲染确认车门已重新可见。
 - Blender 4.2–5.2 没有逐一运行测试；它们与已测试的 Blender 4.1.1、5.3.1 使用同一套
   现代代码。
@@ -147,11 +153,9 @@ O3D 文件只要头部包含加密 key 就会自动解密；`[mesh]` 中引用�
   组件为 MIT）。
 - **OMSI O3D IO 5.3.0** 组合版导入/导出移植：Nathan Burnham（Road-hog123）、
   Adam/Thomas Mathieson、Blender 5.3 移植者等；导入器 GPL-3.0-only，导出器
-  Apache-2.0。1.0.1 包已在 `source/` 内保留原许可证文件。
-- 感谢以上作者伟大的开源精神，没有以上作者的努力就没有OMSI模组近些年的繁荣发展。
+  Apache-2.0。1.1.0 包已在 `source/` 内保留原许可证文件。
 - O3D 顶点加扰行为依据公开的 OMSI loader / `omsi-o3d` 参考实现重写，加密模块是
   独立的 Python 实现。
-- openOMSI 项目及 `docs/FORMATS.md`：<https://github.com/openOMSI-org/openOMSI>
 
 本仓库包含多种许可证的组件。请查看 [LICENSE](LICENSE)（GPL-3.0）、
 [LICENSE-APACHE-2.0.txt](LICENSE-APACHE-2.0.txt)、
@@ -167,5 +171,5 @@ CHANGELOG.md                  版本记录
 RELEASE_NOTES.md              建议的 GitHub Release 文本
 dist/                         可直接上传的 release 资产及校验和
 source/blender-4.1plus/     现代导入/导出器源码（Blender 4.1+）
-source/blender-3.x/           旧版 Blender 3.x 插件源码
+source/blender-3.x/           旧版 Blender 2.79–3.x 插件源码
 ```

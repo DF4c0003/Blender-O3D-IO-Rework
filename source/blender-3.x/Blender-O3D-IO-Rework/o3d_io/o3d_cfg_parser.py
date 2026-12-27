@@ -1,6 +1,7 @@
 # ==============================================================================
 #  Copyright (c) 2022 Thomas Mathieson.
 # ==============================================================================
+import json
 import math
 import os
 
@@ -442,9 +443,29 @@ def read_cfg(filepath, override_text_encoding):
     return cfg_data, (folder + "\\")
 
 
+def set_id_cfg_data(id_block, cfg_data):
+    """Store parsed, unhandled cfg lines on a Blender ID block.
+
+    Blender 2.79 ID properties cannot hold nested arrays of strings, so the
+    list-of-lists is serialised as JSON there.  Blender 2.80+ continues to
+    receive the original nested list unchanged.
+    """
+    if bpy.app.version < (2, 80):
+        id_block["cfg_data"] = json.dumps(cfg_data)
+    else:
+        id_block["cfg_data"] = cfg_data
+
+
 def write_additional_cfg_props(cfg_props, f):
     if "cfg_data" in cfg_props:
-        for prop in cfg_props["cfg_data"]:
+        props = cfg_props["cfg_data"]
+        if isinstance(props, str):
+            # Blender 2.79 custom-property fallback (see set_id_cfg_data).
+            try:
+                props = json.loads(props)
+            except (TypeError, ValueError):
+                props = []
+        for prop in props:
             f.write(prop[0] + "\n")
             f.write("\n".join(prop[1:]))
             f.write("\n")
@@ -562,7 +583,67 @@ def write_cfg_light(f, filepath, context, obj):
     write_additional_cfg_props(obj.data, f)
 
 
+def write_cfg_materials_legacy(f, obj):
+    """Classic Blender 2.79 texture-slot version of write_cfg_materials."""
+    for i, mat_blender in enumerate(obj.data.materials):
+        if mat_blender is None:
+            continue
+        texture_slots = []
+        for texture_slot in mat_blender.texture_slots:
+            if (texture_slot is not None and texture_slot.texture is not None
+                    and texture_slot.texture.type == 'IMAGE'
+                    and texture_slot.texture.image is not None):
+                texture_slots.append(texture_slot)
+
+        diffuse_slot = None
+        for texture_slot in texture_slots:
+            if texture_slot.use and texture_slot.use_map_color_diffuse:
+                diffuse_slot = texture_slot
+                break
+        if diffuse_slot is None:
+            continue
+        diffuse_image = diffuse_slot.texture.image
+
+        f.write("----------\n")
+        if "type" in mat_blender and mat_blender["type"] == "[matl_change]":
+            f.write("[matl_change]\n{0}\n{1}\n{2}\n\n".format(
+                os.path.basename(diffuse_image.filepath), i,
+                mat_blender["change_var"]))
+        else:
+            f.write("[matl]\n{0}\n{1}\n\n".format(
+                os.path.basename(diffuse_image.filepath), i))
+
+        alpha_slot = None
+        for texture_slot in texture_slots:
+            if texture_slot.use_map_alpha:
+                alpha_slot = texture_slot
+                break
+
+        alpha_mode = 2 if alpha_slot is not None else 0
+        transmap = (alpha_slot is not None
+                    and alpha_slot.texture.image.filepath != diffuse_image.filepath)
+        envmap = mat_blender.specular_hardness > 20
+        specular = math.sqrt(max(mat_blender.specular_intensity, 0.0))
+
+        if alpha_mode > 0:
+            f.write("[matl_alpha]\n{0}\n\n".format(alpha_mode))
+        if transmap:
+            f.write("[matl_transmap]\n{0}\n\n".format(
+                os.path.basename(alpha_slot.texture.image.filepath)))
+        if envmap and specular > 0.01:
+            envmap_tex = "envmap.bmp"
+            if "envmap_tex" in mat_blender:
+                envmap_tex = mat_blender["envmap_tex"]
+            f.write("[matl_envmap]\n{0}\n{1}\n\n".format(envmap_tex, specular))
+
+        # Bump maps, night maps and light maps are retained in cfg_data by the
+        # 2.79 importer; emit them again for round-tripping.
+        write_additional_cfg_props(mat_blender, f)
+
+
 def write_cfg_materials(f, obj):
+    if bpy.app.version < (2, 80):
+        return write_cfg_materials_legacy(f, obj)
     for i, mat_blender in enumerate(obj.data.materials):
         mat = o3d_node_shader_utils.PrincipledBSDFWrapper(mat_blender, is_readonly=True)
         if mat.base_color_texture is not None and mat.base_color_texture.image is not None:
@@ -670,7 +751,12 @@ def write_cfg(filepath, objs, context, selection_only):
     """
 
     if True or not os.path.isfile(filepath):
-        with open(filepath, "w") as f:
+        # Blender 2.79's bundled Python defaults to the Windows ANSI code page
+        # on write; OMSI cfg files are cp1252 and may contain characters such
+        # as the German ß, which cp936 cannot encode.
+        open_args = ({"encoding": "cp1252", "errors": "replace"}
+                     if bpy.app.version < (2, 80) else {})
+        with open(filepath, "w", **open_args) as f:
             log("Writing cfg file...")
             scene = bpy.data.scenes[context.scene.name]
             if "groups" not in scene:

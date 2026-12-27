@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "blender_o3d_io_rework"
-version = "1.0.1"
+version = "1.1.0"
 name = "Blender O3D IO Rework"
 tagline = "Import, decrypt and export OMSI O3D, CFG, SCO, MAP and X models"
 maintainer = "Nathan Burnham (Road-hog123), Adam/Thomas Mathieson, Blender 5.3 ports"
@@ -10,7 +10,7 @@ type = "add-on"
 tags = ["Import-Export", "Mesh"]
 
 # Extension packages are for Blender 4.2+. Use the legacy-format build
-# (Blender-O3D-IO-Rework-1.0.1-legacy-4.1.zip) for Blender 4.1.
+# (Blender-O3D-IO-Rework-1.1.0-legacy-4.1.zip) for Blender 4.1.
 blender_version_min = "4.2.0"
 
 # This build adds the bundled GPL O3D vertex decryption module and DirectX

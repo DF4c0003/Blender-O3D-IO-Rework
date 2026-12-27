@@ -7,7 +7,7 @@ This is an integration build of two separately ported add-ons:
   bundled dds_loader is MIT), the import-only port of Blender-O3D-IO
   1.2.3-beta.
 
-On top of those ports, Rework 1.0.1 adds O3D vertex decryption, a built-in
+On top of those ports, Rework 1.1.0 adds O3D vertex decryption, a built-in
 text DirectX .x importer, model.cfg material integration and related fixes.
 See the project README for the full feature and verification list.
 """
@@ -20,7 +20,7 @@ from .translations import translations
 bl_info = {
     "name": "Blender O3D IO Rework",
     "author": "Nathan Burnham (Road-hog123); Adam/Thomas Mathieson; Blender 5.3 ports; Rework contributors",
-    "version": (1, 0, 1),
+    "version": (1, 1, 0),
     "blender": (4, 0, 0),
     "location": "File > Import / File > Export",
     "description": "Import OMSI O3D/CFG/SCO/MAP/X models with O3D decryption, and export to OMSI models",

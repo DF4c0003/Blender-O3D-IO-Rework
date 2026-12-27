@@ -17,7 +17,7 @@ from . import o3dconvert
 
 # from . import log
 from mathutils import Matrix, Vector
-from .o3d_cfg_parser import read_cfg
+from .o3d_cfg_parser import read_cfg, set_id_cfg_data
 from .blender_texture_io import load_texture_into_new_slot, load_image
 
 
@@ -74,7 +74,12 @@ def do_import(filepath, context, import_x, override_text_encoding, hide_lods):
 
                 cfg_mats = cfg_data[current_file[2]]["meshes"][current_file[1]].get("matls", {})
                 lod = current_file[2]
-                if lod == -1:
+                legacy_ui = bpy.app.version < (2, 80)
+                if legacy_ui:
+                    # Blender 2.79 has no collections/view layers.  Passing the
+                    # Scene works with x_import's ``collection.objects.link``.
+                    x_collection = context.scene
+                elif lod == -1:
                     x_collection = context.view_layer.active_layer_collection.collection
                 else:
                     collection_name = "LOD_{0}".format(lod)
@@ -96,13 +101,25 @@ def do_import(filepath, context, import_x, override_text_encoding, hide_lods):
                     # faces vanish and the model appears to be see-through.
                     # Keep X-imported materials double-sided; don't alter the
                     # materials of the O3D importer.
-                    for material in obj.data.materials:
-                        if material is not None:
-                            material.use_backface_culling = False
+                    # Blender 2.79's classic material is double-sided by
+                    # default and has no use_backface_culling property.
+                    if not legacy_ui:
+                        for material in obj.data.materials:
+                            if material is not None:
+                                material.use_backface_culling = False
                     obj.data.update()
                     x_import.assign_skin_weights(obj, record["skin_weights"])
+                    if legacy_ui and lod != -1:
+                        group_name = "LOD_{0}".format(lod)
+                        group = bpy.data.groups.get(group_name)
+                        if group is None:
+                            group = bpy.data.groups.new(group_name)
+                        group.objects.link(obj)
                     if hide_lods and lod != highest_lod:
-                        obj.hide_set(True)
+                        if legacy_ui:
+                            obj.hide = True
+                        else:
+                            obj.hide_set(True)
                         obj.hide_render = True
                     blender_objs.append(obj)
                 log("[{0:.2f}%] Loaded .x {1}: {2} mesh(es)".format(
@@ -219,7 +236,8 @@ def do_import(filepath, context, import_x, override_text_encoding, hide_lods):
                                          mat_counter, materials, mesh, obj_root, path_to_file)
 
         # Populate remaining properties on the mesh
-        bpy.data.meshes[mesh.name]["cfg_data"] = cfg_data[current_file[2]]["meshes"][current_file[1]].get("cfg_data", {})
+        set_id_cfg_data(bpy.data.meshes[mesh.name],
+                        cfg_data[current_file[2]]["meshes"][current_file[1]].get("cfg_data", []))
         # for prop in cfg_data[current_file[2]]["meshes"][current_file[1]].items():
         #     if prop[0][0] == "[" and prop[0][-1] == "]":
         #         # This must be an unparsed property, therefore we add it to the custom properties of the mesh
@@ -358,7 +376,7 @@ def do_import(filepath, context, import_x, override_text_encoding, hide_lods):
 
     # Populate remaining properties on the cfg
     if "cfg_data" in cfg_data[-1]:
-        bpy.data.scenes[context.scene.name]["cfg_data"] = cfg_data[-1]["cfg_data"]
+        set_id_cfg_data(bpy.data.scenes[context.scene.name], cfg_data[-1]["cfg_data"])
     if "groups" in cfg_data[-1]:
         bpy.data.scenes[context.scene.name]["groups"] = cfg_data[-1]["groups"]
     if "friendlyname" in cfg_data[-1]:
@@ -519,8 +537,8 @@ def generate_materials(cfg_materials, cfg_file_path, mat_counter, materials, mes
                         # mat.specular_hardness = 1 / 0.01
                         cfg_materials[key]["cfg_data"].append([
                             "[matl_bumpmap]",
-                            cfg_materials[key]["bumpmap"],
-                            str(cfg_materials[key]["bumpmap_strength"])
+                            cfg_materials[key]["bumpmap"][0],
+                            str(cfg_materials[key]["bumpmap_strength"][0])
                         ])
                     else:
                         bump = load_texture_into_new_slot(cfg_file_path, cfg_materials[key]["bumpmap"][0], mat)
@@ -537,19 +555,33 @@ def generate_materials(cfg_materials, cfg_file_path, mat_counter, materials, mes
 
                 if "allcolor" in cfg_materials[key]:
                     # TODO: Work out if this is meant to override the material values or not
-                    # TODO: Blender 2.79 compat
                     # Allcolor allows material properties to be set to constant values
                     allcolor = cfg_materials[key]["allcolor"]
-                    mat.base_color = [x[0] for x in allcolor[0:3]]
-                    mat.alpha = allcolor[3][0]
                     emission = [allcolor[4][0] * 0.1 + allcolor[10][0],
                                 allcolor[5][0] * 0.1 + allcolor[11][0],
                                 allcolor[6][0] * 0.1 + allcolor[12][0]]
-                    mat.emission_color = emission
-                    # The allcolor emission values always seem to look bad, for now it's just disabled
-                    mat.emission_strength = 0
-                    mat.specular = sum([x[0] for x in allcolor[7:10]]) / 3
-                    mat.roughness = 1 / max(allcolor[13][0] / 10, 0.1)
+                    specular = sum([x[0] for x in allcolor[7:10]]) / 3
+                    roughness = 1 / max(allcolor[13][0] / 10, 0.1)
+                    if bpy.app.version < (2, 80):
+                        # Blender 2.79 materials use the classic (Blender
+                        # Internal) properties; base_color/emission_color are
+                        # node-wrapper properties from Blender 2.80+.
+                        mat.diffuse_color = [x[0] for x in allcolor[0:3]]
+                        mat.alpha = allcolor[3][0]
+                        # The emission values are disabled on the modern path
+                        # too because they look wrong; keep the classic value
+                        # neutral.
+                        mat.emit = 0
+                        mat.specular_intensity = specular
+                        mat.roughness = roughness
+                    else:
+                        mat.base_color = [x[0] for x in allcolor[0:3]]
+                        mat.alpha = allcolor[3][0]
+                        mat.emission_color = emission
+                        # The allcolor emission values always seem to look bad, for now it's just disabled
+                        mat.emission_strength = 0
+                        mat.specular = specular
+                        mat.roughness = roughness
 
                 if "nightmap" in cfg_materials[key]:
                     # A nightmap is an emission texture which is automatically toggled at night
@@ -591,7 +623,8 @@ def generate_materials(cfg_materials, cfg_file_path, mat_counter, materials, mes
                     bpy.data.materials[mat_blender.name]["envmap_tex"] = cfg_materials[key]["envmap_tex"]
 
                 # Populate remaining properties
-                bpy.data.materials[mat_blender.name]["cfg_data"] = cfg_materials[key].get("cfg_data", {})
+                set_id_cfg_data(bpy.data.materials[mat_blender.name],
+                                cfg_materials[key].get("cfg_data", []))
                 # for prop in cfg_materials[key].keys():
                 #     if prop[0] == "[" and prop[-1] == "]":
                 #         # This must be an unparsed property, therefore we add it to the custom properties of the mesh

@@ -24,8 +24,11 @@
 bl_info = {
     "name": "Blender O3D IO Rework",
     "author": "Adam/Thomas Mathieson; Rework contributors",
-    "version": (1, 0, 1),
-    "blender": (3, 1, 0),
+    "version": (1, 1, 0),
+    # Blender 3.x refuses to enable add-ons whose declared minimum is below
+    # 2.80.  Blender 2.79 still loads them, so the value is adjusted below
+    # after bpy is imported when running on 2.79.
+    "blender": (2, 80, 0),
     "location": "File > Import-Export",
     "description": "Import/export OMSI models (.map/.cfg/.sco/.o3d/.x) with O3D decryption and bundled .x importer",
     "wiki_url": "https://github.com/space928/Blender-O3D-IO-Public",
@@ -38,6 +41,9 @@ bl_info = {
 from .o3d_io import io_o3d_import, io_o3d_export, io_omsi_tile
 import bpy
 from mathutils import Matrix
+
+if bpy.app.version < (2, 80, 0):
+    bl_info["blender"] = (2, 79, 0)
 
 from bpy_extras.io_utils import (
     ImportHelper,

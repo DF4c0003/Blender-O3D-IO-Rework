@@ -175,6 +175,9 @@ Citywide GN14, O405 and Toyota Echosport model sets.
   (Road-hog123), Adam/Thomas Mathieson and the Blender 5.3 porter(s):
   importer GPL-3.0-only, exporter Apache-2.0. The 1.1.0 package includes those
   license files under `source/`.
+- Thanks to the authors mentioned above for their dedicated development work
+  and their magnificent spirit of open source; without their contributions,
+  the OMSI modding community would not be as vibrant as it is today.
 - O3D vertex-scramble behaviour was implemented from public OMSI loader /
   `omsi-o3d` reference behaviour; the crypto module is an independent Python
   implementation.

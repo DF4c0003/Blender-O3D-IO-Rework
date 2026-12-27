@@ -1,4 +1,4 @@
-# Blender O3D IO Rework 1.0.1 — modern build (Blender 4.1+)
+# Blender O3D IO Rework 1.1.0 — modern build (Blender 4.1+)
 
 This is the modern source package of **Blender O3D IO Rework**:
 

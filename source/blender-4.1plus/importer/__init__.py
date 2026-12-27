@@ -270,7 +270,7 @@ def register():
     all_classes.extend(io_omsi_map_panel.get_classes())
     # Do not read bl_info here: extension packages do not expose it to the
     # module (metadata lives in blender_manifest.toml instead).
-    log("Registering Blender O3D IO Rework 1.0.1 importer...")
+    log("Registering Blender O3D IO Rework 1.1.0 importer...")
     for cls in all_classes:
         try:
             cls = make_annotations(cls)
